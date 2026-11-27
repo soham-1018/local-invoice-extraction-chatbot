@@ -170,16 +170,11 @@ http://localhost:8501
 
 ## 10. Extracted Invoice Fields
 
-The application currently extracts:
-
-- Invoice number
-- Vendor name
-- Customer name
-- Invoice date
-- Due date
-- Subtotal
-- GST amount
-- Total amount
+The application extracts common invoice details such as invoice dates,
+vendor and customer information, currency, line items, subtotal, total,
+amount due, payment terms, and tax breakdowns. Tax types are not limited to
+GST; the model is prompted to retain the tax label shown on the invoice.
+Additional relevant fields are included under `other_fields`.
 
 ## 11. Project Limitations
 
