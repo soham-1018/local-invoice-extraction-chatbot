@@ -1,153 +1,233 @@
-# Local AI-Powered Invoice Extraction Chatbot
+# AI-Powered Invoice Extraction & Q&A Chatbot
 
-A locally running PDF invoice extraction and question-answering chatbot built using Python, Streamlit, Ollama and Llama 3.2 1B.
+An AI-powered invoice processing application built using Python, Streamlit, PyMuPDF, and Google Gemini. The application extracts structured information from PDF invoices, validates financial calculations, and allows users to interact with invoice documents through a conversational chatbot.
 
 ## 1. Project Overview
 
-This application allows users to:
+Businesses often receive invoices in different PDF formats and manually extract important information for accounting, reporting, and record management.
 
-- Upload PDF invoices.
-- Extract invoice text.
-- Extract structured invoice information using a locally running Llama model.
-- Display extracted information in a user-friendly interface.
-- Download extracted information as JSON.
-- Ask questions about the uploaded invoice.
+This project aims to automate that process using Large Language Models (LLMs).
 
-All LLM processing happens locally using Ollama. No cloud-based LLM API is required.
+The application allows users to:
+
+- Upload PDF invoices through an interactive web interface.
+- Extract text from PDF documents using PyMuPDF.
+- Extract structured invoice information using Google Gemini.
+- Identify invoice details, vendor and customer information, taxes, and line items.
+- Generate structured JSON output using Pydantic schemas.
+- Validate invoice calculations using Python.
+- Display extracted information and validation warnings.
+- Download extracted invoice data as JSON.
+- Ask natural language questions about the uploaded invoice.
+- Maintain conversational context during invoice Q&A.
 
 ## 2. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python 3.12 | Programming language |
-| VS Code | Development environment |
-| Ollama | Local LLM runtime |
-| Llama 3.2 1B | Invoice information extraction |
+| Python | Core application development |
+| Streamlit | Interactive web interface |
 | PyMuPDF | PDF text extraction |
-| Streamlit | Web interface |
-| Requests | Communication with Ollama API |
-| Pydantic | Data validation dependency |
+| Google Gemini | AI-powered invoice extraction and Q&A |
+| Google Gen AI SDK | Gemini API integration |
+| Pydantic | Structured output schema and data validation |
+| Python JSON | Structured data representation |
+| Requests | HTTP communication in supporting components |
+| dotenv | Environment variable configuration |
 
-## 3. Prerequisites
+## 3. Project Architecture
 
-Install the following software:
+```text
+                 PDF Invoice
+                      |
+                      v
+              Streamlit Interface
+                      |
+                      v
+               PDF Processing
+                (PyMuPDF)
+                      |
+                      v
+              Invoice Extraction
+               (Google Gemini)
+                      |
+                      v
+             Pydantic Schema
+              Structured JSON
+                      |
+                      v
+          Financial Validation
+               (Python)
+                      |
+                      v
+            Extracted Results
+              /           \
+             v             v
+       JSON Download    Invoice Q&A
+                            |
+                            v
+                      Google Gemini
+                            |
+                            v
+                     Chatbot Response
+```
 
-1. Python 3.12: https://www.python.org/downloads/
-2. Visual Studio Code: https://code.visualstudio.com/
-3. Ollama for Windows: https://ollama.com/download/windows
-4. Git: https://git-scm.com/downloads
+## 4. Extracted Invoice Information
 
-During Python installation, enable **Add Python to PATH**.
+The application uses a predefined Pydantic schema to extract common invoice information.
 
-## 4. Download the Project
+### Invoice Details
+- Invoice number
+- Invoice date
+- Due date
+
+### Vendor Information
+- Vendor name
+- Vendor address
+- Vendor tax ID
+- Vendor GSTIN
+
+### Customer Information
+- Customer name
+- Customer address
+- Customer tax ID
+
+### Line Items
+- Product or service description
+- Quantity
+- Unit of measure
+- Unit price
+- Net amount
+- Tax rate
+- Gross amount
+
+### Financial Summary
+- Subtotal
+- Tax amount
+- Total amount
+- Currency
+
+The extraction prompt instructs the model to use null for unavailable information rather than inventing values.
+
+## 5. Financial Validation
+
+The application performs deterministic financial checks using Python after the LLM extracts the invoice data.
+
+The validation logic checks:
+
+- Whether quantity multiplied by unit price matches the extracted net amount.
+- Whether the sum of line-item net amounts matches the invoice subtotal.
+- Whether subtotal plus tax amount matches the invoice total.
+
+Inconsistencies are returned as validation warnings.
+
+These checks help identify potential extraction errors but do not guarantee that every extracted field is factually correct.
+
+## 6. Invoice Q&A
+
+The application includes a conversational interface for asking questions about an uploaded invoice.
+
+Examples:
+
+- What is the invoice number?
+- Who is the vendor and customer?
+- List all the products in the invoice.
+- What is the total amount including tax?
+- Which product has the highest value?
+- Summarize the invoice.
+
+The chatbot uses the uploaded PDF, extracted JSON data, and conversation history to generate responses.
+
+It is instructed to answer using the invoice information and avoid inventing unavailable details.
+
+## 7. Prerequisites
+
+Install the following:
+
+- Python 3.12
+- Visual Studio Code
+- Git
+- A Google Gemini API key
+
+Python downloads: https://www.python.org/downloads/
+
+VS Code: https://code.visualstudio.com/
+
+Git: https://git-scm.com/downloads
+
+Google AI Studio: https://aistudio.google.com/
+
+## 8. Download the Project
 
 Clone the repository:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/soham-1018/local-invoice-extraction-chatbot.git
 ```
 
-Navigate into the project:
+Navigate into the project directory:
 
 ```bash
 cd local-invoice-extraction-chatbot
 ```
 
-Alternatively, download the repository as a ZIP file from GitHub and extract it.
+Alternatively, download the repository as a ZIP file and extract it.
 
-Open the folder in VS Code.
-
-## 5. Create a Python Virtual Environment
-
-Open the VS Code terminal.
+## 9. Create a Python Virtual Environment
 
 Create the environment:
 
-```powershell
+```bash
 py -3.12 -m venv myenv
 ```
 
-Activate it:
+Activate it in Windows PowerShell:
 
 ```powershell
 .\myenv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks script execution, run:
+If PowerShell blocks script execution:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-Then activate the environment again:
-
-```powershell
-.\myenv\Scripts\Activate.ps1
-```
+Then activate the environment again.
 
 Upgrade pip:
 
-```powershell
+```bash
 python -m pip install --upgrade pip
 ```
 
-## 6. Install Python Dependencies
+## 10. Install Dependencies
 
-Make sure the virtual environment is activated.
+With the virtual environment activated:
 
-Run:
-
-```powershell
+```bash
 pip install -r requirements.txt
 ```
 
-This installs all required Python packages.
+## 11. Configure Gemini API
 
-## 7. Install and Configure Ollama
+Create a `.env` file in the project root.
 
-Download and install Ollama for Windows:
+Add your API key:
 
-https://ollama.com/download/windows
-
-Verify installation:
-
-```powershell
-ollama --version
+```env
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Download the Llama model:
+Replace the placeholder with your actual API key.
 
-```powershell
-ollama pull llama3.2:1b
-```
+Never commit your `.env` file or expose your API key in a public repository.
 
-This downloads the model to the local machine.
+## 12. Run the Application
 
-Verify that the model is available:
+From the project directory:
 
-```powershell
-ollama list
-```
-
-Expected model:
-
-```text
-llama3.2:1b
-```
-
-Ollama runs as a local service. Ensure it is running before starting the application.
-
-The local API endpoint is:
-
-```text
-http://localhost:11434
-```
-
-## 8. Run the Application
-
-From the project directory, with the virtual environment activated, run:
-
-```powershell
+```bash
 streamlit run app.py
 ```
 
@@ -157,81 +237,85 @@ If it does not open automatically, visit:
 
 http://localhost:8501
 
-## 9. How to Use
+## 13. How to Use
 
-1. Open the Invoice AI Assistant.
+1. Launch the Streamlit application.
 2. Upload a PDF invoice.
-3. Click **Extract Invoice Details**.
-4. Wait for Llama to process the invoice.
+3. Click the invoice extraction button.
+4. Wait for Gemini to process the document.
 5. View the extracted invoice information.
-6. Expand the JSON section to inspect structured output.
-7. Download the extracted JSON.
-8. Ask questions about the uploaded invoice using the chat interface.
+6. Inspect the structured JSON output.
+7. Review any financial validation warnings.
+8. Download the extracted JSON if required.
+9. Ask natural language questions through the chatbot.
 
-## 10. Extracted Invoice Fields
+## 14. Project Structure
 
-The application extracts common invoice details such as invoice dates,
-vendor and customer information, currency, line items, subtotal, total,
-amount due, payment terms, and tax breakdowns. Tax types are not limited to
-GST; the model is prompted to retain the tax label shown on the invoice.
-Additional relevant fields are included under `other_fields`.
-
-## 11. Project Limitations
-
-- Currently supports one invoice at a time.
-- Initial PDF extraction supports text-based PDFs.
-- Scanned PDFs require OCR support, which is not yet implemented.
-- Extraction accuracy depends on the PDF layout and LLM performance.
-- Conversation history is not currently supported.
-- The model requires sufficient local RAM and disk space.
-
-## 12. Troubleshooting
-
-**Ollama connection error**
-
-Make sure Ollama is installed and running. Check:
-
-```powershell
-ollama list
+```text
+local-invoice-extraction-chatbot/
+│
+├── app.py              # Streamlit application and UI
+├── llm_extractor.py    # Gemini extraction, schema and validation
+├── pdf_extractor.py    # PDF text extraction using PyMuPDF
+├── test_ollama.py      # Legacy Ollama experiment
+├── requirements.txt    # Python dependencies
+├── .env                # Gemini API key (not committed)
+├── .gitignore          # Git exclusions
+└── README.md           # Project documentation
 ```
 
-**Model not found**
+## 15. Current Limitations
 
-Run:
+- Processes one invoice at a time.
+- Initial PDF text extraction relies on a usable PDF text layer.
+- Scanned PDFs may require a dedicated OCR pipeline.
+- Extraction accuracy depends on document quality, layout, and LLM performance.
+- A fixed Pydantic schema limits the output to predefined fields.
+- Financial validation checks arithmetic but cannot guarantee factual correctness.
+- No field-level source citations or confidence scoring.
+- No persistent invoice database or historical invoice search.
+- No automated extraction evaluation framework.
+- No human review or approval workflow.
+- Requires internet access and a valid Gemini API key.
+- Invoice PDFs are sent to an external Gemini API for processing.
 
-```powershell
-ollama pull llama3.2:1b
-```
+## 16. Future Improvements
 
-**Python module not found**
+Planned enhancements include:
 
-Activate the virtual environment and run:
+- Evaluation framework using ground-truth invoice datasets.
+- Accuracy and completeness metrics.
+- Support for diverse invoice formats.
+- Field-level evidence and confidence estimation.
+- OCR support for scanned PDFs.
+- Batch invoice processing.
+- Persistent invoice storage and search.
+- Human review and correction workflow.
+- Improved validation and error handling.
+- Production deployment and monitoring.
 
-```powershell
-pip install -r requirements.txt
-```
+## 17. Privacy and Security
 
-**PDF extraction returns empty text**
+The application uses the Google Gemini API for invoice processing. Uploaded invoice documents are transmitted to Google's API.
 
-The PDF may be scanned or image-based. The current version requires OCR for such documents.
+Use only sample or authorized documents when testing the application.
 
-**Port 8501 already in use**
+Never upload confidential business documents without appropriate authorization.
 
-Run:
-
-```powershell
-streamlit run app.py --server.port 8502
-```
-
-## 13. Privacy
-
-The application sends invoice text to the locally running Ollama service on the same machine. It does not require an external LLM API.
-
-Use only sample or authorized invoice documents. Avoid uploading confidential company or customer documents to public repositories.
+Never commit API keys, credentials, or sensitive invoice information to a public repository.
 
 ---
 
-**Project:** Local AI-Powered Invoice Extraction Chatbot  
-**Model:** Llama 3.2 1B  
-**Runtime:** Ollama  
+**Project:** AI-Powered Invoice Extraction & Q&A Chatbot
+
+**Language:** Python
+
 **Interface:** Streamlit
+
+**PDF Processing:** PyMuPDF
+
+**LLM:** Google Gemini
+
+**Structured Output:** Pydantic
+
+**Validation:** Python-based financial checks
